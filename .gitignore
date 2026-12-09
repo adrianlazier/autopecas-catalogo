@@ -1,0 +1,18 @@
+# Variáveis de ambiente e segredos
+.env
+.env.local
+.env.*.local
+
+# Dependências e builds
+node_modules/
+dist/
+build/
+.next/
+target/
+__pycache__/
+
+# Sistema operacional e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
