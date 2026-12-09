@@ -1,3 +1,4 @@
+```mermaid
 erDiagram
     USUARIOS |o--o{ PECAS : atualiza
     CATEGORIAS ||--o{ PECAS : possui
@@ -83,3 +84,4 @@ erDiagram
         int ano_fim
         varchar observacao
     }
+```
