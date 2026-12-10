@@ -1,0 +1,13 @@
+.header {
+  margin-bottom: 32px;
+}
+
+.titulo {
+  margin: 0 0 4px;
+  font-size: 28px;
+}
+
+.subtitulo {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
