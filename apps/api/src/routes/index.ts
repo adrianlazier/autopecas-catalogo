@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { pool } from '../config/db.js';
 import { pecasRoutes } from './pecas.routes.js';
+import { veiculosRoutes } from './veiculos.routes.js';
 
 const routes = Router();
 
@@ -14,5 +15,6 @@ routes.get('/health', async (_req, res, next) => {
 });
 
 routes.use('/pecas', pecasRoutes);
+routes.use('/veiculos', veiculosRoutes);
 
 export { routes };
