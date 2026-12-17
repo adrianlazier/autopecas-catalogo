@@ -16,6 +16,17 @@ export function CardPeca({ peca }: CardPecaProps) {
           className={styles.imagem}
         />
       )}
+
+      {peca.tipo_correspondencia === 'DIRETA' && (
+        <span className={styles.seloDireta}>Código exato</span>
+      )}
+
+      {peca.tipo_correspondencia === 'CONVERSAO' && (
+        <span className={styles.seloConversao}>
+          Equivalente a {peca.marca_equivalente} {peca.codigo_equivalente}
+        </span>
+      )}
+
       <span className={styles.categoria}>{peca.categoria}</span>
       <h2 className={styles.nome}>{peca.nome}</h2>
       <p className={styles.meta}>

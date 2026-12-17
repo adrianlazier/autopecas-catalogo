@@ -2,8 +2,9 @@ import { apiGet } from './api';
 import type { PecaResumo } from '../types/peca';
 
 interface FiltroPecas {
-  veiculoId: string;
-  ano: number;
+  veiculoId?: string;
+  ano?: number;
+  codigo?: string;
 }
 
 export function listarPecas(filtro?: FiltroPecas): Promise<PecaResumo[]> {
@@ -11,10 +12,15 @@ export function listarPecas(filtro?: FiltroPecas): Promise<PecaResumo[]> {
     return apiGet<PecaResumo[]>('/pecas');
   }
 
-  const params = new URLSearchParams({
-    veiculoId: filtro.veiculoId,
-    ano: String(filtro.ano),
-  });
+  const params = new URLSearchParams();
 
-  return apiGet<PecaResumo[]>(`/pecas?${params.toString()}`);
+  if (filtro.codigo) {
+    params.set('codigo', filtro.codigo);
+  } else if (filtro.veiculoId && filtro.ano) {
+    params.set('veiculoId', filtro.veiculoId);
+    params.set('ano', String(filtro.ano));
+  }
+
+  const query = params.toString();
+  return apiGet<PecaResumo[]>(query ? `/pecas?${query}` : '/pecas');
 }

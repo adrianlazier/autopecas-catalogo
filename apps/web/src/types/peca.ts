@@ -6,4 +6,7 @@ export interface PecaResumo {
   marca: string;
   categoria: string;
   foto_capa: string | null;
+  tipo_correspondencia?: 'DIRETA' | 'CONVERSAO';
+  codigo_equivalente?: string | null;
+  marca_equivalente?: string | null;
 }
