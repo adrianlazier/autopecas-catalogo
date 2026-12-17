@@ -14,3 +14,9 @@
   color: var(--cor-erro);
   font-weight: 600;
 }
+
+.statusBusca {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--cor-texto-suave);
+}

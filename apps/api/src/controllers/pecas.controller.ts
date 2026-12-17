@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import * as pecasService from '../services/pecas.service.js';
+import { normalizarCodigo } from '../utils/normalizarCodigo.js';
 
 export async function listar(
   req: Request,
@@ -7,7 +8,22 @@ export async function listar(
   next: NextFunction,
 ) {
   try {
-    const { veiculoId, ano } = req.query;
+    const { veiculoId, ano, codigo } = req.query;
+
+    if (typeof codigo === 'string' && codigo.trim() !== '') {
+      const normalizado = normalizarCodigo(codigo);
+
+      if (normalizado.length < 2) {
+        res.status(400).json({
+          erro: 'Informe um código com pelo menos 2 letras ou números.',
+        });
+        return;
+      }
+
+      const pecas = await pecasService.listarCatalogo({ codigo });
+      res.json(pecas);
+      return;
+    }
 
     const temVeiculo = veiculoId !== undefined && veiculoId !== '';
     const temAno = ano !== undefined && ano !== '';
