@@ -2,13 +2,15 @@ import type { NextFunction, Request, Response } from 'express';
 import * as pecasService from '../services/pecas.service.js';
 import { normalizarCodigo } from '../utils/normalizarCodigo.js';
 
+const SLUG_REGEX = /^[a-z0-9-]+$/;
+
 export async function listar(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
   try {
-    const { veiculoId, ano, codigo } = req.query;
+    const { veiculoId, ano, codigo, categoria } = req.query;
 
     if (typeof codigo === 'string' && codigo.trim() !== '') {
       const normalizado = normalizarCodigo(codigo);
@@ -23,6 +25,18 @@ export async function listar(
       const pecas = await pecasService.listarCatalogo({ codigo });
       res.json(pecas);
       return;
+    }
+
+    let categoriaSlug: string | undefined;
+    if (typeof categoria === 'string' && categoria.trim() !== '') {
+      categoriaSlug = categoria.trim().toLowerCase();
+
+      if (!SLUG_REGEX.test(categoriaSlug)) {
+        res.status(400).json({
+          erro: 'Parâmetro categoria inválido.',
+        });
+        return;
+      }
     }
 
     const temVeiculo = veiculoId !== undefined && veiculoId !== '';
@@ -55,12 +69,15 @@ export async function listar(
       const pecas = await pecasService.listarCatalogo({
         veiculoId: veiculoIdNum,
         ano: anoNum,
+        categoria: categoriaSlug,
       });
       res.json(pecas);
       return;
     }
 
-    const pecas = await pecasService.listarCatalogo();
+    const pecas = await pecasService.listarCatalogo({
+      categoria: categoriaSlug,
+    });
     res.json(pecas);
   } catch (error) {
     next(error);

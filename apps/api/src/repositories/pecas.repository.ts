@@ -13,8 +13,11 @@ export interface PecaResumo {
     marca_equivalente?: string | null;
 }
 
-export async function listarPecasAtivas(): Promise<PecaResumo[]> {
-  const { rows } = await pool.query<PecaResumo>(`
+export async function listarPecasAtivas(
+  categoriaSlug?: string,
+): Promise<PecaResumo[]> {
+  const { rows } = await pool.query<PecaResumo>(
+    `
     SELECT
       p.id,
       p.nome,
@@ -28,8 +31,11 @@ export async function listarPecasAtivas(): Promise<PecaResumo[]> {
     JOIN categorias c      ON c.id = p.categoria_id
     LEFT JOIN peca_fotos f ON f.peca_id = p.id AND f.principal = TRUE
     WHERE p.ativo = TRUE
+      AND ($1::text IS NULL OR c.slug = $1)
     ORDER BY p.nome ASC
-  `);
+    `,
+    [categoriaSlug ?? null],
+  );
 
   return rows;
 }
@@ -37,6 +43,7 @@ export async function listarPecasAtivas(): Promise<PecaResumo[]> {
 export async function listarPecasPorVeiculo(
   veiculoId: number,
   ano: number,
+  categoriaSlug?: string,
 ): Promise<PecaResumo[]> {
   const { rows } = await pool.query<PecaResumo>(
     `
@@ -56,9 +63,10 @@ export async function listarPecasPorVeiculo(
     WHERE p.ativo = TRUE
       AND pa.veiculo_id = $1
       AND $2 BETWEEN pa.ano_inicio AND pa.ano_fim
+      AND ($3::text IS NULL OR c.slug = $3)
     ORDER BY categoria ASC, p.preco ASC
     `,
-    [veiculoId, ano],
+    [veiculoId, ano, categoriaSlug ?? null],
   );
 
   return rows;

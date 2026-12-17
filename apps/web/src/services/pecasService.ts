@@ -5,6 +5,7 @@ interface FiltroPecas {
   veiculoId?: string;
   ano?: number;
   codigo?: string;
+  categoria?: string;
 }
 
 export function listarPecas(filtro?: FiltroPecas): Promise<PecaResumo[]> {
@@ -16,9 +17,15 @@ export function listarPecas(filtro?: FiltroPecas): Promise<PecaResumo[]> {
 
   if (filtro.codigo) {
     params.set('codigo', filtro.codigo);
-  } else if (filtro.veiculoId && filtro.ano) {
-    params.set('veiculoId', filtro.veiculoId);
-    params.set('ano', String(filtro.ano));
+  } else {
+    if (filtro.veiculoId && filtro.ano) {
+      params.set('veiculoId', filtro.veiculoId);
+      params.set('ano', String(filtro.ano));
+    }
+
+    if (filtro.categoria) {
+      params.set('categoria', filtro.categoria);
+    }
   }
 
   const query = params.toString();

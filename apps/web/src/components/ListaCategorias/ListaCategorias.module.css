@@ -1,0 +1,96 @@
+.wrapper {
+  margin-bottom: 28px;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.botaoLimpar {
+  padding: 6px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  color: var(--cor-primaria);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Mobile-First: faixa rolável horizontalmente no celular */
+.lista {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x mandatory;
+}
+
+.card {
+  flex: 0 0 132px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--cor-primaria);
+  transform: translateY(-2px);
+}
+
+.cardAtivo {
+  border-color: var(--cor-primaria);
+  background: #f0f9ff;
+}
+
+.imagem {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.nome {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.contador {
+  font-size: 11px;
+  color: var(--cor-texto-suave);
+}
+
+/* Telas maiores (tablet/desktop): vira grade responsiva */
+@media (min-width: 768px) {
+  .lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .card {
+    flex: initial;
+  }
+}

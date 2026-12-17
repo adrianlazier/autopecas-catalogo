@@ -3,8 +3,11 @@ import { BuscaCodigo } from '../../components/BuscaCodigo/BuscaCodigo';
 import { CardPeca } from '../../components/CardPeca/CardPeca';
 import { FiltroVeiculo } from '../../components/FiltroVeiculo/FiltroVeiculo';
 import { Header } from '../../components/Header/Header';
+import { ListaCategorias } from '../../components/ListaCategorias/ListaCategorias';
+import { listarCategorias } from '../../services/categoriasService';
 import { listarPecas } from '../../services/pecasService';
 import { listarVeiculos } from '../../services/veiculosService';
+import type { CategoriaDisponivel } from '../../types/categoria';
 import type { PecaResumo } from '../../types/peca';
 import type {
   VeiculoDisponivel,
@@ -25,21 +28,29 @@ function lerVeiculoDaSessao(): VeiculoSelecionado | null {
 
 export function CatalogoPage() {
   const [veiculos, setVeiculos] = useState<VeiculoDisponivel[]>([]);
+  const [categorias, setCategorias] = useState<CategoriaDisponivel[]>([]);
+
   const [veiculoSelecionado, setVeiculoSelecionado] =
     useState<VeiculoSelecionado | null>(lerVeiculoDaSessao);
+  const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
   const [codigoBuscado, setCodigoBuscado] = useState('');
 
   const [pecas, setPecas] = useState<PecaResumo[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
+  // Carrega veículos e categorias em paralelo uma única vez ao abrir a página
   useEffect(() => {
     listarVeiculos()
       .then(setVeiculos)
       .catch((err) => console.error('Erro ao carregar veículos:', err));
+
+    listarCategorias()
+      .then(setCategorias)
+      .catch((err) => console.error('Erro ao carregar categorias:', err));
   }, []);
 
-  // Reexecuta sempre que o código buscado OU o veículo selecionado mudar
+  // Reexecuta quando código, veículo ou categoria mudar
   useEffect(() => {
     async function carregarPecas() {
       setCarregando(true);
@@ -50,13 +61,12 @@ export function CatalogoPage() {
 
         if (codigoBuscado) {
           dados = await listarPecas({ codigo: codigoBuscado });
-        } else if (veiculoSelecionado) {
-          dados = await listarPecas({
-            veiculoId: veiculoSelecionado.veiculoId,
-            ano: veiculoSelecionado.ano,
-          });
         } else {
-          dados = await listarPecas();
+          dados = await listarPecas({
+            veiculoId: veiculoSelecionado?.veiculoId,
+            ano: veiculoSelecionado?.ano,
+            categoria: categoriaAtiva ?? undefined,
+          });
         }
 
         setPecas(dados);
@@ -68,11 +78,21 @@ export function CatalogoPage() {
     }
 
     carregarPecas();
-  }, [codigoBuscado, veiculoSelecionado]);
+  }, [codigoBuscado, veiculoSelecionado, categoriaAtiva]);
+
+  function handleBuscarCodigo(codigo: string) {
+    setCategoriaAtiva(null);
+    setCodigoBuscado(codigo);
+  }
+
+  function handleSelecionarCategoria(slug: string | null) {
+    setCodigoBuscado('');
+    setCategoriaAtiva(slug);
+  }
 
   function handleSelecionarVeiculo(veiculo: VeiculoSelecionado) {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(veiculo));
-    setCodigoBuscado(''); // Ao trocar de carro, limpa eventual busca por código
+    setCodigoBuscado('');
     setVeiculoSelecionado(veiculo);
   }
 
@@ -80,6 +100,10 @@ export function CatalogoPage() {
     sessionStorage.removeItem(STORAGE_KEY);
     setVeiculoSelecionado(null);
   }
+
+  const nomeCategoriaAtiva = categorias.find(
+    (c) => c.slug === categoriaAtiva,
+  )?.nome;
 
   return (
     <div className={styles.container}>
@@ -90,7 +114,7 @@ export function CatalogoPage() {
 
       <BuscaCodigo
         codigoAtivo={codigoBuscado}
-        onBuscar={setCodigoBuscado}
+        onBuscar={handleBuscarCodigo}
         onLimpar={() => setCodigoBuscado('')}
       />
 
@@ -101,10 +125,23 @@ export function CatalogoPage() {
         onLimpar={handleLimparVeiculo}
       />
 
+      <ListaCategorias
+        categorias={categorias}
+        categoriaAtiva={categoriaAtiva}
+        onSelecionar={handleSelecionarCategoria}
+      />
+
       {codigoBuscado && !carregando && !erro && (
         <p className={styles.statusBusca}>
           Mostrando {pecas.length} resultado(s) para o código{' '}
           <strong>{codigoBuscado}</strong> (ordenados por menor preço).
+        </p>
+      )}
+
+      {!codigoBuscado && nomeCategoriaAtiva && !carregando && !erro && (
+        <p className={styles.statusBusca}>
+          Categoria: <strong>{nomeCategoriaAtiva}</strong> ({pecas.length}{' '}
+          {pecas.length === 1 ? 'peça' : 'peças'}).
         </p>
       )}
 
@@ -115,7 +152,7 @@ export function CatalogoPage() {
         <p>
           {codigoBuscado
             ? `Nenhuma peça encontrada para o código "${codigoBuscado}".`
-            : 'Nenhuma peça encontrada para este veículo.'}
+            : 'Nenhuma peça encontrada para os filtros selecionados.'}
         </p>
       )}
 
