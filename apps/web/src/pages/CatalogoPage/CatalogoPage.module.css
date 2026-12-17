@@ -20,3 +20,36 @@
   font-size: 14px;
   color: var(--cor-texto-suave);
 }
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.statusBusca {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--cor-texto-suave);
+}
+
+.erro {
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 24px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+  }
+}

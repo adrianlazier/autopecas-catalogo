@@ -5,6 +5,7 @@ interface FiltrosCatalogo {
   veiculoId?: number;
   ano?: number;
   codigo?: string;
+  categoria?: string;
 }
 
 export async function listarCatalogo(filtros: FiltrosCatalogo = {}) {
@@ -14,8 +15,12 @@ export async function listarCatalogo(filtros: FiltrosCatalogo = {}) {
   }
 
   if (filtros.veiculoId !== undefined && filtros.ano !== undefined) {
-    return pecasRepository.listarPecasPorVeiculo(filtros.veiculoId, filtros.ano);
+    return pecasRepository.listarPecasPorVeiculo(
+      filtros.veiculoId,
+      filtros.ano,
+      filtros.categoria,
+    );
   }
 
-  return pecasRepository.listarPecasAtivas();
+  return pecasRepository.listarPecasAtivas(filtros.categoria);
 }
